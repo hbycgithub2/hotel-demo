@@ -5,6 +5,8 @@ import cn.itcast.hotel.pojo.HotelDoc;
 import cn.itcast.hotel.service.IHotelService;
 import com.alibaba.fastjson.JSON;
 import org.apache.http.HttpHost;
+import org.elasticsearch.action.bulk.BulkRequest;
+import org.elasticsearch.action.delete.DeleteRequest;
 import org.elasticsearch.action.get.GetRequest;
 import org.elasticsearch.action.get.GetResponse;
 import org.elasticsearch.action.index.IndexRequest;
@@ -20,6 +22,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import java.io.IOException;
+import java.util.List;
 
 @SpringBootTest
 public class HotelDocumentTest {
@@ -93,6 +96,42 @@ public class HotelDocumentTest {
         client.update(request, RequestOptions.DEFAULT);
 
     }
+
+    /**
+     * 步骤5：根据id删除文档数据
+     * @throws IOException
+     */
+    @Test
+    void testDeleteDocument() throws IOException {
+        //1.准备Request
+        DeleteRequest request = new DeleteRequest("hotel", "61083");
+        //2.发送请求
+        client.delete(request, RequestOptions.DEFAULT);
+    }
+
+    /**
+     * 利用JavaRestClient批量导入酒店数据到ES
+     * @throws IOException
+     */
+    @Test
+    void testBulkRequest() throws IOException {
+        //批量查询酒店数据
+        List<Hotel> hotels = hotelService.list();
+        //1.创建Request
+        BulkRequest request = new BulkRequest();
+        //2.准备参数，添加多个新增的Request
+        for (Hotel hotel : hotels) {
+            //转换为文档类型HoteLDoc
+            HotelDoc hotelDoc = new HotelDoc(hotel);
+            //创建新增文档的Reguest对象
+            request.add(new IndexRequest("hotel")
+                    .id(hotelDoc.getId().toString())
+                    .source(JSON.toJSONString(hotelDoc), XContentType.JSON));
+            //3.发送请求
+            client.bulk(request, RequestOptions.DEFAULT);
+        }
+    }
+
         @AfterEach
         void tearDown () throws IOException {
             this.client.close();
