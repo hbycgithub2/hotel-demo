@@ -8,6 +8,7 @@ import org.apache.http.HttpHost;
 import org.elasticsearch.action.get.GetRequest;
 import org.elasticsearch.action.get.GetResponse;
 import org.elasticsearch.action.index.IndexRequest;
+import org.elasticsearch.action.update.UpdateRequest;
 import org.elasticsearch.client.RequestOptions;
 import org.elasticsearch.client.RestClient;
 import org.elasticsearch.client.RestHighLevelClient;
@@ -75,11 +76,27 @@ public class HotelDocumentTest {
         System.out.println(hotelDoc);
     }
 
-
-    @AfterEach
-    void tearDown() throws IOException {
-        this.client.close();
+    /**
+     * 步骤4：根据id修改酒店数据
+     * @throws IOException
+     */
+    @Test
+    void testUpdateDocument() throws IOException {
+        //1.准备Request
+        UpdateRequest request = new UpdateRequest("hotel", "61083");
+        //2.准备请求参数
+        request.doc(
+                "price", "952",
+                "starName", "四钻"
+        );
+        //3.发送请求
+        client.update(request, RequestOptions.DEFAULT);
 
     }
+        @AfterEach
+        void tearDown () throws IOException {
+            this.client.close();
 
-}
+        }
+
+    }
