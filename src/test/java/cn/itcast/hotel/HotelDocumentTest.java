@@ -5,6 +5,8 @@ import cn.itcast.hotel.pojo.HotelDoc;
 import cn.itcast.hotel.service.IHotelService;
 import com.alibaba.fastjson.JSON;
 import org.apache.http.HttpHost;
+import org.elasticsearch.action.get.GetRequest;
+import org.elasticsearch.action.get.GetResponse;
 import org.elasticsearch.action.index.IndexRequest;
 import org.elasticsearch.client.RequestOptions;
 import org.elasticsearch.client.RestClient;
@@ -38,6 +40,10 @@ public class HotelDocumentTest {
         ));
     }
 
+    /**
+     * 新增
+     * @throws IOException
+     */
     @Test
     void testAddDocument() throws IOException {
         //根据id查询酒店数据
@@ -52,6 +58,23 @@ public class HotelDocumentTest {
         //  发送请求
         client.index(request, RequestOptions.DEFAULT);
     }
+
+    /**
+     * 步骤3：根据id查询酒店数据
+     * @throws IOException
+     */
+    @Test
+    void testGetDocumentById() throws IOException {
+        //1.准备Request
+        GetRequest request = new GetRequest("hotel", "61083");
+        //2. 发送请求，得到响应
+        GetResponse response = client.get(request, RequestOptions.DEFAULT);
+        //3. 解析响应结果
+        String json = response.getSourceAsString();
+        HotelDoc hotelDoc = JSON.parseObject(json, HotelDoc.class);
+        System.out.println(hotelDoc);
+    }
+
 
     @AfterEach
     void tearDown() throws IOException {
