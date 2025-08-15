@@ -10,11 +10,16 @@ import org.elasticsearch.action.delete.DeleteRequest;
 import org.elasticsearch.action.get.GetRequest;
 import org.elasticsearch.action.get.GetResponse;
 import org.elasticsearch.action.index.IndexRequest;
+import org.elasticsearch.action.search.SearchRequest;
+import org.elasticsearch.action.search.SearchResponse;
 import org.elasticsearch.action.update.UpdateRequest;
 import org.elasticsearch.client.RequestOptions;
 import org.elasticsearch.client.RestClient;
 import org.elasticsearch.client.RestHighLevelClient;
 import org.elasticsearch.common.xcontent.XContentType;
+import org.elasticsearch.index.query.QueryBuilders;
+import org.elasticsearch.search.SearchHit;
+import org.elasticsearch.search.SearchHits;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -130,6 +135,39 @@ public class HotelDocumentTest {
             //3.发送请求
             client.bulk(request, RequestOptions.DEFAULT);
         }
+    }
+
+
+    @Test
+    void testMatchAll() throws IOException {
+        // 1. 准备Request
+        SearchRequest request = new SearchRequest("hotel");
+
+        // 2. 准备DSL
+        request.source().query(QueryBuilders.matchAllQuery());
+
+        // 3. 发送请求
+        SearchResponse response = client.search(request, RequestOptions.DEFAULT);
+
+        // 4. 解析响应
+        SearchHits searchHits = response.getHits();
+
+// 4.1. 获取总条数
+        long total = searchHits.getTotalHits().value;
+        System.out.println("共搜索到" + total + "条数据");
+
+// 4.2. 文档数组
+        SearchHit[] hits = searchHits.getHits();
+
+// 4.3. 遍历
+        for (SearchHit hit : hits) {
+            // 获取文档source
+            String json = hit.getSourceAsString();
+            // 反序列化
+            HotelDoc hotelDoc = JSON.parseObject(json, HotelDoc.class);
+            System.out.println("hotelDoc=" + hotelDoc);
+        }
+        System.out.println(response);
     }
 
         @AfterEach
