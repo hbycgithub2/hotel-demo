@@ -2,10 +2,12 @@ package cn.itcast.hotel;
 
 import cn.itcast.hotel.constants.HotelConstants;
 import org.apache.http.HttpHost;
+import org.elasticsearch.action.admin.indices.delete.DeleteIndexRequest;
 import org.elasticsearch.client.RequestOptions;
 import org.elasticsearch.client.RestClient;
 import org.elasticsearch.client.RestHighLevelClient;
 import org.elasticsearch.client.indices.CreateIndexRequest;
+import org.elasticsearch.client.indices.GetIndexRequest;
 import org.elasticsearch.common.xcontent.XContentType;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -41,8 +43,25 @@ public class HotelIndexTest {
         //3、发送请求
         client.indices().create(request, RequestOptions.DEFAULT);
 
+    }
+
+    @Test
+    void testdeleteHotelIndex() throws IOException {
+        //1、创建Request对象
+        DeleteIndexRequest request = new DeleteIndexRequest("hotel");
+        //3、发送请求
+        client.indices().delete(request, RequestOptions.DEFAULT);
+    }
 
 
+    @Test
+    void testExistsHotelIndex() throws IOException {
+        //1、创建Request对象
+        GetIndexRequest request = new GetIndexRequest("hotel");
+        //2、发送请求
+       boolean exists=client.indices().exists(request, RequestOptions.DEFAULT);
+        //3、输出
+        System.err.println(exists?"索引库已存在":"索引库未存在");
     }
 
     @AfterEach
