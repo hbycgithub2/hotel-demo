@@ -143,7 +143,36 @@ public class HotelDocumentTest {
         }
     }
 
+    /**
+     * 清除hotel索引中的所有数据
+     * @throws IOException
+     */
+    @Test
+    void testClearHotelData() throws IOException {
+        // 1. 准备删除所有文档的请求
+        SearchRequest searchRequest = new SearchRequest("hotel");
+        searchRequest.source().query(QueryBuilders.matchAllQuery());
+        searchRequest.source().size(10000); // 设置足够大的size来获取所有文档
 
+        // 2. 搜索所有文档
+        SearchResponse searchResponse = client.search(searchRequest, RequestOptions.DEFAULT);
+        SearchHits hits = searchResponse.getHits();
+
+        // 3. 创建批量删除请求
+        BulkRequest bulkRequest = new BulkRequest();
+        for (SearchHit hit : hits.getHits()) {
+            String id = hit.getId();
+            bulkRequest.add(new DeleteRequest("hotel", id));
+        }
+
+        // 4. 执行批量删除
+        if (bulkRequest.numberOfActions() > 0) {
+            client.bulk(bulkRequest, RequestOptions.DEFAULT);
+            System.out.println("成功删除 " + bulkRequest.numberOfActions() + " 条酒店数据");
+        } else {
+            System.out.println("hotel索引中没有数据需要删除");
+        }
+    }
     @Test
     void testMatchAll() throws IOException {
         // 1. 准备Request
@@ -209,10 +238,10 @@ public class HotelDocumentTest {
         BoolQueryBuilder boolQuery = QueryBuilders.boolQuery();
 
         // 2.2. 添加term
-        boolQuery.must(QueryBuilders.termQuery("city", "北京"));
+        boolQuery.must(QueryBuilders.termQuery("city", "杭州"));
 
         // 2.3. 添加range
-        boolQuery.filter(QueryBuilders.rangeQuery("price").lte(500));
+       // boolQuery.filter(QueryBuilders.rangeQuery("price").lte(500));
 
         request.source().query(boolQuery);
 

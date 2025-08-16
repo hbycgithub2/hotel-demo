@@ -12,6 +12,7 @@ import org.elasticsearch.action.search.SearchRequest;
 import org.elasticsearch.action.search.SearchResponse;
 import org.elasticsearch.client.RequestOptions;
 import org.elasticsearch.client.RestHighLevelClient;
+import org.elasticsearch.index.query.BoolQueryBuilder;
 import org.elasticsearch.index.query.QueryBuilders;
 import org.elasticsearch.search.SearchHit;
 import org.elasticsearch.search.SearchHits;
@@ -35,13 +36,7 @@ public class HotelService extends ServiceImpl<HotelMapper, Hotel> implements IHo
 
             // 2. 准备DSL
             // 2.1. query
-            String key = params.getKey();
-            if (key == null || "".equals(key)) {
-                request.source().query(QueryBuilders.matchAllQuery());
-            } else {
-                request.source().query(QueryBuilders.matchQuery("all", key));
-            }
-
+            buildBaisiQuery(params,request);
             // 2.2. 分页
             int page = params.getPage();
             int size = params.getSize();
@@ -56,6 +51,45 @@ public class HotelService extends ServiceImpl<HotelMapper, Hotel> implements IHo
             throw new RuntimeException(e);
         } finally {
         }
+    }
+
+    /**
+     *  酒店结果过滤
+     */
+
+    private static void buildBaisiQuery(RequestParams params, SearchRequest request) {
+        // 建BooleanQuery
+        BoolQueryBuilder boolQuery = QueryBuilders.boolQuery();
+
+        // 关键字搜索
+        String key = params.getKey();
+        if (key == null || "".equals(key)) {
+            boolQuery.must(QueryBuilders.matchAllQuery());
+        } else {
+            boolQuery.must(QueryBuilders.matchQuery("all", key));
+        }
+
+        // 城市条件
+        if (params.getCity() != null && !params.getCity().equals("")) {
+            boolQuery.filter(QueryBuilders.termQuery("city", params.getCity()));
+        }
+
+
+        // 品牌条件
+        if (params.getBrand() != null && !params.getBrand().equals("")) {
+            boolQuery.filter(QueryBuilders.termQuery("brand", params.getBrand()));
+        }
+        // 星级条件
+        if (params.getStarName() != null && !params.getStarName().equals("")) {
+            boolQuery.filter(QueryBuilders.termQuery("starName", params.getStarName()));
+        }
+
+        // 价格
+        if (params.getMinPrice() != null && params.getMaxPrice() != null) {
+            boolQuery.filter(QueryBuilders
+                    .rangeQuery("price").gte(params.getMinPrice()).lte(params.getMaxPrice()));
+        }
+        request.source().query(boolQuery);
     }
 
     private PageResult handleResponse(SearchResponse response) {
