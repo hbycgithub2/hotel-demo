@@ -29,7 +29,7 @@ public class HotelConstants {
             "      \"city\":{\n" +
             "        \"type\":\"keyword\"\n" +
             "      },\n" +
-            "      \"startName\":{\n" +
+            "      \"starName\":{\n" +
             "        \"type\":\"keyword\"\n" +
             "      },\n" +
             "      \"business\":{\n" +

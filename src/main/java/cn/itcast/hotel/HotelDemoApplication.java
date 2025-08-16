@@ -22,6 +22,12 @@ public class HotelDemoApplication {
     public RestHighLevelClient client() {
         return new RestHighLevelClient(RestClient.builder(
                 HttpHost.create("http://192.168.26.130:9200")
-        ));
+        ).setRequestConfigCallback(requestConfigBuilder -> requestConfigBuilder
+                .setConnectTimeout(5000)
+                .setSocketTimeout(60000)
+                .setConnectionRequestTimeout(0))
+        .setHttpClientConfigCallback(httpClientBuilder -> httpClientBuilder
+                .setMaxConnTotal(100)
+                .setMaxConnPerRoute(100)));
     }
 }

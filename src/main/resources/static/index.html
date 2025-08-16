@@ -197,9 +197,9 @@
       opsIndex: -1,
       isFixed: false,
       testFilterData: {
-        "city": ["上海", "北京", "深圳", "杭州"],
+       /* "city": ["上海", "北京", "深圳", "杭州"],
         "starName": ["四星","五星","二钻","三钻","四钻","五钻"],
-        "brand": ["7天酒店",  "如家","速8", "皇冠假日","华美达","万怡","喜来登","万豪","和颐","希尔顿"],
+        "brand": ["7天酒店",  "如家","速8", "皇冠假日","华美达","万怡","喜来登","万豪","和颐","希尔顿","汉庭","凯悦","维也纳","豪生","君悦","万丽","丽笙"],*/
       },
     },
     watch: {
@@ -335,7 +335,18 @@
         }
         axios.post("/hotel/filters", params)
           .then(resp => {
-            this.filterList = resp.data;
+            // 将后端返回的中文键名映射到英文键名
+            const mappedData = {};
+            if (resp.data["品牌"]) {
+              mappedData.brand = resp.data["品牌"];
+            }
+            if (resp.data["城市"]) {
+              mappedData.city = resp.data["城市"];
+            }
+            if (resp.data["星级"]) {
+              mappedData.starName = resp.data["星级"];
+            }
+            this.filterList = mappedData;
           })
           .catch(err => {
             console.log(err);
@@ -520,7 +531,7 @@
         let keys = Object.keys(this.params.filters);
         let obj = {};
         Object.keys(this.filterList).forEach(key => {
-          if (!keys.includes(key) && this.filterList[key].length > 1) {
+          if (!keys.includes(key) && this.filterList[key] && this.filterList[key].length > 0) {
             obj[key] = this.filterList[key];
           }
         })

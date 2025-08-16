@@ -56,14 +56,16 @@ public class HotelService extends ServiceImpl<HotelMapper, Hotel> implements IHo
     }
 
     @Override
-    public Map<String, List<String>> filters() {
+    public Map<String, List<String>> filters(RequestParams params) {
         try {
             // 1. 准备Request
             SearchRequest request = new SearchRequest("hotel");
             // 2. 准备DSL
-            // 2.1. 设置size
+            // 2.1. query
+            buildBaisiQuery(params,request);
+            // 2.2. 设置size
             request.source().size(0);
-            // 2.2. 聚合
+            // 2.3. 聚合
             buildAggregation(request);
             // 3. 发出请求
             SearchResponse response = client.search(request, RequestOptions.DEFAULT);
@@ -75,10 +77,10 @@ public class HotelService extends ServiceImpl<HotelMapper, Hotel> implements IHo
             result.put("品牌", brandList);
             //4.2.根据品牌名称，获取品牌结果
             List<String> cityList = getAggByName(aggregations, "cityAgg");
-            result.put("城市", brandList);
+            result.put("城市", cityList);
             //4.3.根据品牌名称，获取品牌结果
-            List<String> startList = getAggByName(aggregations, "startAgg");
-            result.put("星级", brandList);
+            List<String> startList = getAggByName(aggregations, "starAgg");
+            result.put("星级", startList);
             return result;
         } catch (IOException e) {
             throw new RuntimeException(e);
@@ -112,8 +114,8 @@ public class HotelService extends ServiceImpl<HotelMapper, Hotel> implements IHo
                 .size(100)
         );
         request.source().aggregation(AggregationBuilders
-                .terms("startAgg")
-                .field("startName")
+                .terms("starAgg")
+                .field("starName.keyword")
                 .size(100)
         );
     }

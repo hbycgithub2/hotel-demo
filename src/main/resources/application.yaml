@@ -15,3 +15,12 @@ mybatis-plus:
   configuration:
     map-underscore-to-camel-case: true
   type-aliases-package: cn.itcast.hotel.pojo
+
+# Elasticsearch配置
+elasticsearch:
+  host: 192.168.26.130
+  port: 9200
+  timeout:
+    connect: 5000
+    socket: 60000
+    connection-request: 0
