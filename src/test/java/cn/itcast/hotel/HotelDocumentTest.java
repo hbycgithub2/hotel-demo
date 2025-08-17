@@ -52,6 +52,13 @@ public class HotelDocumentTest {
     void setUp() {
         this.client = new RestHighLevelClient(RestClient.builder(
                 HttpHost.create("http://192.168.26.130:9200")
+        ).setRequestConfigCallback(requestConfigBuilder -> requestConfigBuilder
+                .setConnectTimeout(5000)
+                .setSocketTimeout(60000)
+                .setConnectionRequestTimeout(0)
+        ).setHttpClientConfigCallback(httpClientBuilder -> httpClientBuilder
+                .setMaxConnTotal(100)
+                .setMaxConnPerRoute(100)
         ));
     }
 
@@ -128,18 +135,28 @@ public class HotelDocumentTest {
     void testBulkRequest() throws IOException {
         //批量查询酒店数据
         List<Hotel> hotels = hotelService.list();
+        System.out.println("准备批量导入 " + hotels.size() + " 条酒店数据");
+        
         //1.创建Request
         BulkRequest request = new BulkRequest();
+        
         //2.准备参数，添加多个新增的Request
         for (Hotel hotel : hotels) {
-            //转换为文档类型HoteLDoc
+            //转换为文档类型HotelDoc
             HotelDoc hotelDoc = new HotelDoc(hotel);
-            //创建新增文档的Reguest对象
+            //创建新增文档的Request对象
             request.add(new IndexRequest("hotel")
                     .id(hotelDoc.getId().toString())
                     .source(JSON.toJSONString(hotelDoc), XContentType.JSON));
-            //3.发送请求
+        }
+        
+        //3.发送批量请求（一次性发送所有请求）
+        if (request.numberOfActions() > 0) {
+            System.out.println("开始执行批量导入，共 " + request.numberOfActions() + " 条数据");
             client.bulk(request, RequestOptions.DEFAULT);
+            System.out.println("批量导入完成");
+        } else {
+            System.out.println("没有数据需要导入");
         }
     }
 
