@@ -9,6 +9,10 @@ import org.elasticsearch.client.RestHighLevelClient;
 import org.elasticsearch.search.aggregations.AggregationBuilders;
 import org.elasticsearch.search.aggregations.Aggregations;
 import org.elasticsearch.search.aggregations.bucket.terms.Terms;
+import org.elasticsearch.search.suggest.Suggest;
+import org.elasticsearch.search.suggest.SuggestBuilder;
+import org.elasticsearch.search.suggest.SuggestBuilders;
+import org.elasticsearch.search.suggest.completion.CompletionSuggestion;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -61,6 +65,39 @@ public class HotellSearchTest {
             // 4.4. 获取key
             String key = bucket.getKeyAsString();
             System.out.println(key);
+        }
+    }
+
+    @Test
+    void testSuggest() throws IOException {
+        // 1.准备Request
+        SearchRequest request = new SearchRequest("hotel");
+
+        // 2.准备DSL
+        request.source().suggest(new SuggestBuilder().addSuggestion(
+                "suggestions",
+                SuggestBuilders.completionSuggestion("suggestion")
+                        .prefix("hh")
+                        .skipDuplicates(true)
+                        .size(10)
+        ));
+
+        // 3.发起请求
+        SearchResponse response = client.search(request, RequestOptions.DEFAULT);
+
+        // 4.解析结果
+        Suggest suggest = response.getSuggest();
+       // System.out.println(response);
+        // 4.1. 根据补全查询名称，获取补全结果
+        CompletionSuggestion suggestions = suggest.getSuggestion("suggestions");
+
+        // 4.2. 获取options
+        List<CompletionSuggestion.Entry.Option> options = suggestions.getOptions();
+
+        // 4.3. 遍历
+        for (CompletionSuggestion.Entry.Option option : options) {
+            String text = option.getText().toString();
+            System.out.println(text);
         }
     }
 
