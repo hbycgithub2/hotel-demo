@@ -19,6 +19,10 @@ import org.elasticsearch.search.SearchHits;
 import org.elasticsearch.search.aggregations.AggregationBuilders;
 import org.elasticsearch.search.aggregations.Aggregations;
 import org.elasticsearch.search.aggregations.bucket.terms.Terms;
+import org.elasticsearch.search.suggest.Suggest;
+import org.elasticsearch.search.suggest.SuggestBuilder;
+import org.elasticsearch.search.suggest.SuggestBuilders;
+import org.elasticsearch.search.suggest.completion.CompletionSuggestion;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -82,6 +86,45 @@ public class HotelService extends ServiceImpl<HotelMapper, Hotel> implements IHo
             List<String> startList = getAggByName(aggregations, "starAgg");
             result.put("星级", startList);
             return result;
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    @Override
+    public List<String> getSuggestions(String prefix) {
+        try {
+            // 1.准备Request
+            SearchRequest request = new SearchRequest("hotel");
+
+            // 2.准备DSL
+            request.source().suggest(new SuggestBuilder().addSuggestion(
+                    "suggestions",
+                    SuggestBuilders.completionSuggestion("suggestion")
+                            .prefix(prefix)
+                            .skipDuplicates(true)
+                            .size(10)
+            ));
+
+            // 3.发起请求
+            SearchResponse response = client.search(request, RequestOptions.DEFAULT);
+
+            // 4.解析结果
+            Suggest suggest = response.getSuggest();
+            // System.out.println(response);
+            // 4.1. 根据补全查询名称，获取补全结果
+            CompletionSuggestion suggestions = suggest.getSuggestion("suggestions");
+
+            // 4.2. 获取options
+            List<CompletionSuggestion.Entry.Option> options = suggestions.getOptions();
+
+            // 4.3. 遍历
+            List<String> list= new ArrayList<>(options.size());
+            for (CompletionSuggestion.Entry.Option option : options) {
+                String text = option.getText().toString();
+                list.add(text);
+            }
+            return list;
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
