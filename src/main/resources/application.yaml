@@ -6,6 +6,12 @@ spring:
     username: root
     password: root
     driver-class-name: com.mysql.cj.jdbc.Driver
+  rabbitmq:
+    host: 192.168.26.130  # 若应用在宿主机运行，使用宿主机 IP
+    port: 5672            # AMQP 通信端口（正确的端口）
+    virtual-host: /hmall  # 与容器内创建的虚拟主机一致
+    username: hmall
+    password: 123456
 logging:
   level:
     cn.itcast: debug

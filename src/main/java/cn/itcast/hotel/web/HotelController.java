@@ -1,11 +1,15 @@
 package cn.itcast.hotel.web;
 
+import cn.itcast.hotel.constants.MqConstants;
+import cn.itcast.hotel.pojo.Hotel;
 import cn.itcast.hotel.pojo.PageResult;
 import cn.itcast.hotel.pojo.RequestParams;
 import cn.itcast.hotel.service.IHotelService;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import java.security.InvalidParameterException;
 import java.util.List;
 import java.util.Map;
 
@@ -15,6 +19,8 @@ public class HotelController {
 
     @Autowired
     private IHotelService hotelService;
+    @Autowired
+    private RabbitTemplate rabbitTemplate;
 
     @PostMapping("/list")
     public PageResult search(@RequestBody RequestParams params) {
