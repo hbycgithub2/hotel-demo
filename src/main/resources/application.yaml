@@ -12,6 +12,10 @@ spring:
     virtual-host: /hmall  # 与容器内创建的虚拟主机一致
     username: hmall
     password: 123456
+  redis:
+    host: 192.168.26.130
+    port: 6379
+    password: 123456
 logging:
   level:
     cn.itcast: debug
